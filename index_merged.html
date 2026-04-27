@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EconoSim KZ - Экономическая Симуляция Казахстана</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #0d47a1 0%, #1565c0 100%);
+            padding: 15px 20px;
+            border-bottom: 2px solid #0d47a1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .header-left h1 {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .header-center {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .kpi-mini {
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .kpi-mini-value {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .kpi-mini.red .kpi-mini-value { color: #ff6b6b; }
+        .kpi-mini.yellow .kpi-mini-value { color: #ffd93d; }
+        .kpi-mini.green .kpi-mini-value { color: #51cf66; }
+
+        .header-right {
+            text-align: right;
+        }
+
+        .quarter-display {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ffd93d;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            gap: 8px;
+            padding: 8px;
+            background: #121212;
+        }
+
+        /* Left Panel - Controls */
+        .left-panel {
+            width: 280px;
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 4px;
+            overflow-y: auto;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .control-section {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #333;
+        }
+
+        .control-section:last-child {
+            border-bottom: none;
+        }
+
+        .control-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #64b5f6;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .control-item {
+            margin-bottom: 12px;
+        }
+
+        .control-label {
+            font-size: 11px;
+            color: #bbb;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #2196f3;
+            cursor: pointer;
+            box-shadow: 0 0 4px rgba(33, 150, 243, 0.5);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #2196f3;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 4px rgba(33, 150, 243, 0.5);
+        }
+
+        .range-value {
+            font-size: 12px;
+            color: #64b5f6;
+            background: #2c2c2c;
+            padding: 3px 6px;
+            border-radius: 3px;
+            display: inline-block;
+            margin-top: 2px;
+        }
+
+        button.action-btn {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 3px;
+            font-size: 11px;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        button.action-btn:hover {
+            background: #1976d2;
+            box-shadow: 0 2px 4px rgba(33, 150, 243, 0.4);
+        }
+
+        button.action-btn.active {
+            background: #51cf66;
+        }
+
+        select {
+            width: 100%;
+            padding: 6px;
+            background: #2c2c2c;
+            color: #e0e0e0;
+            border: 1px solid #444;
+            border-radius: 3px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        /* Center Panel - Dashboard */
+        .center-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow: hidden;
+        }
+
+        .dashboard-top {
+            display: flex;
+            gap: 8px;
+            height: 50%;
+        }
+
+        .map-container {
+            flex: 1;
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .map-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #64b5f6;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        #map-canvas {
+            width: 100%;
+            height: 100%;
+            border: 1px solid #333;
+            border-radius: 2px;
+            background: #0d0d0d;
+        }
+
+        /* Help Button */
+        .help-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            transition: 0.2s;
+        }
+
+        .help-button:hover {
+            background: linear-gradient(135deg, #42a5f5 0%, #2196f3 100%);
+            box-shadow: 0 6px 16px rgba(33, 150, 243, 0.6);
+        }
+
+        /* Tutorial Modal */
+        .tutorial-modal {
+            display: none;
+        }
+
+        .tutorial-modal.active {
+            display: flex;
+        }
+
+        .tutorial-content {
+            background: #1e1e1e;
+            border: 2px solid #2196f3;
+            border-radius: 8px;
+            padding: 30px;
+            max-width: 800px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+        }
+
+        .tutorial-content h2 {
+            color: #64b5f6;
+            margin-bottom: 15px;
+            font-size: 20px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .tutorial-section {
+            margin-bottom: 20px;
+        }
+
+        .tutorial-section h3 {
+            color: #ffd93d;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .tutorial-section p {
+            font-size: 12px;
+            line-height: 1.6;
+            color: #d0d0d0;
+            margin-bottom: 8px;
+        }
+
+        .tutorial-section ul {
+            margin-left: 20px;
+            font-size: 12px;
+            color: #d0d0d0;
+            line-height: 1.6;
+        }
+
+        .tutorial-section li {
+            margin-bottom: 5px;
+        }
+
+        .tutorial-highlight {
+            background: rgba(33, 150, 243, 0.2);
+            padding: 10px;
+            border-left: 3px solid #2196f3;
+            margin: 10px 0;
+            border-radius: 2px;
+        }
+
+        .tutorial-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+
+        .tutorial-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .tutorial-btn.next {
+            background: #51cf66;
+            color: white;
+        }
+
+        .tutorial-btn.next:hover {
+            background: #40c057;
+        }
+
+        .tutorial-btn.close {
+            background: #666;
+            color: white;
+        }
+
+        .tutorial-btn.close:hover {
+            background: #777;
+        }
+
+        .tutorial-indicator {
+            text-align: center;
+            font-size: 11px;
+            color: #999;
+            margin-top: 15px;
+        }
+
+        /* Debug Panel */
+        .debug-panel {
+            position: fixed;
+            bottom: 70px;
+            right: 20px;
+            background: #222;
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 10px;
+            font-size: 10px;
+            color: #aaa;
+            max-width: 200px;
+            max-height: 120px;
+            overflow-y: auto;
+            display: none;
+            z-index: 998;
+            line-height: 1.4;
+        }
+
+        .debug-panel.active {
+            display: block;
+        }
+
+        .debug-panel div {
+            margin-bottom: 3px;
+        }
+
+        .kpi-panel {
+            width: 220px;
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 12px;
+            overflow-y: auto;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .kpi-item {
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #2c2c2c;
+        }
+
+        .kpi-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .kpi-name {
+            font-size: 10px;
+            color: #999;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .kpi-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .kpi-value {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .kpi-value.red { color: #ff6b6b; }
+        .kpi-value.yellow { color: #ffd93d; }
+        .kpi-value.green { color: #51cf66; }
+
+        .kpi-trend {
+            font-size: 11px;
+            flex: 1;
+        }
+
+        .trend-line {
+            height: 20px;
+            background: #2c2c2c;
+            border-radius: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .trend-line svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .graphs-container {
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .graphs-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #64b5f6;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .graph {
+            height: 110px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .graph:last-child {
+            margin-bottom: 0;
+        }
+
+        .graph-title {
+            font-size: 11px;
+            color: #bbb;
+            margin-bottom: 5px;
+        }
+
+        canvas[data-type="graph"] {
+            width: 100%;
+            height: 80px;
+            background: #2c2c2c;
+            border-radius: 2px;
+        }
+
+        /* Right Panel - Events */
+        .right-panel {
+            width: 280px;
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 4px;
+            overflow-y: auto;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .events-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #64b5f6;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #333;
+        }
+
+        .events-log {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column-reverse;
+        }
+
+        .event-item {
+            background: linear-gradient(135deg, #2c2c2c 0%, #1f1f1f 100%);
+            padding: 10px;
+            margin-bottom: 8px;
+            border-left: 3px solid #2196f3;
+            border-radius: 2px;
+            font-size: 11px;
+            line-height: 1.4;
+            color: #d0d0d0;
+        }
+
+        .event-item.negative {
+            border-left-color: #ff6b6b;
+            background: linear-gradient(135deg, rgba(255,107,107,0.1) 0%, rgba(31,31,31,0.9) 100%);
+        }
+
+        .event-item.positive {
+            border-left-color: #51cf66;
+            background: linear-gradient(135deg, rgba(81,207,102,0.1) 0%, rgba(31,31,31,0.9) 100%);
+        }
+
+        .event-time {
+            font-size: 9px;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        /* Bottom - Action Bar */
+        .bottom-bar {
+            background: #1e1e1e;
+            border-top: 2px solid #333;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .summary-stats {
+            display: flex;
+            gap: 20px;
+            font-size: 12px;
+        }
+
+        .summary-stat {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .summary-stat-value {
+            color: #64b5f6;
+            font-weight: bold;
+        }
+
+        .next-quarter-btn {
+            background: linear-gradient(135deg, #51cf66 0%, #37b24d 100%);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 8px rgba(81, 207, 102, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .next-quarter-btn:hover {
+            background: linear-gradient(135deg, #63e063 0%, #40c057 100%);
+            box-shadow: 0 4px 12px rgba(81, 207, 102, 0.5);
+        }
+
+        .next-quarter-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Modal - Final Screen */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1e1e1e;
+            border: 2px solid #0d47a1;
+            border-radius: 8px;
+            padding: 30px;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+        }
+
+        .modal-content h2 {
+            color: #64b5f6;
+            margin-bottom: 20px;
+            font-size: 24px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 15px;
+        }
+
+        .final-score {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 48px;
+            font-weight: bold;
+            color: #ffd93d;
+        }
+
+        .final-kpi {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .final-kpi-item {
+            background: #2c2c2c;
+            padding: 12px;
+            border-radius: 4px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .final-kpi-item.red {
+            border-left-color: #ff6b6b;
+        }
+
+        .final-kpi-item.yellow {
+            border-left-color: #ffd93d;
+        }
+
+        .final-kpi-item.green {
+            border-left-color: #51cf66;
+        }
+
+        .final-kpi-name {
+            font-size: 11px;
+            color: #999;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .final-kpi-values {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+
+        .final-narrative {
+            background: #2c2c2c;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+            line-height: 1.6;
+            font-size: 12px;
+            color: #d0d0d0;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .modal-btn.restart {
+            background: #51cf66;
+            color: white;
+        }
+
+        .modal-btn.restart:hover {
+            background: #40c057;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <h1>ECONOSIM KZ</h1>
+            </div>
+            <div class="header-center">
+                <div class="kpi-mini green">
+                    <div>ВВП</div>
+                    <div class="kpi-mini-value" id="header-gdp">3.2 трлн ₸</div>
+                </div>
+                <div class="kpi-mini yellow">
+                    <div>Инфляция</div>
+                    <div class="kpi-mini-value" id="header-inflation">5.2%</div>
+                </div>
+                <div class="kpi-mini red">
+                    <div>Безработица</div>
+                    <div class="kpi-mini-value" id="header-unemployment">4.8%</div>
+                </div>
+                <div class="kpi-mini green">
+                    <div>Тенге</div>
+                    <div class="kpi-mini-value" id="header-exchange">380 ₸/$</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="quarter-display" id="quarter-display">Q1 2015</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel - Controls -->
+            <div class="left-panel">
+                <!-- Monetary Policy -->
+                <div class="control-section">
+                    <div class="control-title">Монетарная политика</div>
+                    
+                    <div class="control-item">
+                        <label class="control-label">Базовая ставка (%)</label>
+                        <input type="range" id="rate" min="5" max="20" value="10" step="0.5">
+                        <div class="range-value" id="rate-value">10%</div>
+                    </div>
+
+                    <div class="control-item">
+                        <label class="control-label">Валютный режим</label>
+                        <select id="exchange-regime">
+                            <option value="fixed">Фиксированный</option>
+                            <option value="managed" selected>Управляемый плав.</option>
+                            <option value="float">Свободный флоат</option>
+                        </select>
+                    </div>
+
+                    <div class="control-item">
+                        <label class="control-label">Денежная масса (%)</label>
+                        <input type="range" id="money-supply" min="80" max="120" value="100" step="2">
+                        <div class="range-value" id="money-supply-value">100%</div>
+                    </div>
+                </div>
+
+                <!-- Fiscal Policy -->
+                <div class="control-section">
+                    <div class="control-title">Фискальная политика</div>
+                    
+                    <div class="control-item">
+                        <label class="control-label">Расходы (% ВВП)</label>
+                        <input type="range" id="spending" min="15" max="35" value="25" step="1">
+                        <div class="range-value" id="spending-value">25%</div>
+                    </div>
+
+                    <div class="control-item">
+                        <label class="control-label">Налоги корпоративные (%)</label>
+                        <input type="range" id="tax-rate" min="10" max="30" value="20" step="1">
+                        <div class="range-value" id="tax-rate-value">20%</div>
+                    </div>
+
+                    <div class="control-item">
+                        <label class="control-label">Использование Нацфонда (%)</label>
+                        <input type="range" id="fund-usage" min="0" max="50" value="10" step="5">
+                        <div class="range-value" id="fund-usage-value">10%</div>
+                    </div>
+                </div>
+
+                <!-- Structural Policy -->
+                <div class="control-section">
+                    <div class="control-title">Структурная политика</div>
+                    
+                    <button class="action-btn" id="btn-industry">Индустриализация</button>
+                    <button class="action-btn" id="btn-sme">Поддержка МСБ</button>
+                    <button class="action-btn" id="btn-agro">Развитие аграрии</button>
+                    <button class="action-btn" id="btn-tech">Технохаб</button>
+                    <button class="action-btn" id="btn-tourism">Туризм</button>
+                </div>
+
+                <!-- External Policy -->
+                <div class="control-section">
+                    <div class="control-title">Внешнеэконом. политика</div>
+                    
+                    <div class="control-item">
+                        <label class="control-label">Торговые соглашения</label>
+                        <select id="trade-agreement">
+                            <option value="eaeu" selected>ЕАЭС</option>
+                            <option value="eu">ЕС</option>
+                            <option value="asia">Азиатские рынки</option>
+                            <option value="balanced">Сбалансированные</option>
+                        </select>
+                    </div>
+
+                    <div class="control-item">
+                        <label class="control-label">Привлечение ИПИ</label>
+                        <input type="range" id="fpi-openness" min="0" max="100" value="50" step="10">
+                        <div class="range-value" id="fpi-openness-value">50%</div>
+                    </div>
+                </div>
+
+                <!-- Social Policy -->
+                <div class="control-section">
+                    <div class="control-title">Социальная политика</div>
+                    
+                    <div class="control-item">
+                        <label class="control-label">Финансирование здравоохр.</label>
+                        <input type="range" id="healthcare" min="2" max="6" value="3.5" step="0.5">
+                        <div class="range-value" id="healthcare-value">3.5%</div>
+                    </div>
+
+                    <div class="control-item">
+                        <label class="control-label">Финансирование образ.</label>
+                        <input type="range" id="education" min="3" max="8" value="5" step="0.5">
+                        <div class="range-value" id="education-value">5%</div>
+                    </div>
+
+                    <div class="control-item">
+                        <label class="control-label">Соц. выплаты (% ВВП)</label>
+                        <input type="range" id="social-benefits" min="1" max="5" value="2" step="0.5">
+                        <div class="range-value" id="social-benefits-value">2%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Panel -->
+            <div class="center-panel">
+                <div class="dashboard-top">
+                    <!-- Map -->
+                    <div class="map-container">
+                        <div class="map-title">Карта регионов (нажмите для подробнее)</div>
+                        <canvas id="map-canvas"></canvas>
+                    </div>
+
+                    <!-- KPI Panel -->
+                    <div class="kpi-panel">
+                        <div style="font-size: 12px; font-weight: bold; color: #64b5f6; margin-bottom: 12px; text-transform: uppercase;">КПИ</div>
+                        <div id="kpi-list"></div>
+                    </div>
+                </div>
+
+                <!-- Graphs -->
+                <div class="graphs-container">
+                    <div class="graphs-title">Тренды показателей</div>
+                    <div id="graphs-area"></div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Events -->
+            <div class="right-panel">
+                <div class="events-title">События</div>
+                <div class="events-log" id="events-log"></div>
+            </div>
+        </div>
+
+        <!-- Bottom Bar -->
+        <div class="bottom-bar">
+            <div class="summary-stats">
+                <div class="summary-stat">
+                    <span>Бюджет:</span>
+                    <span class="summary-stat-value" id="budget-status">+0.5% ВВП</span>
+                </div>
+                <div class="summary-stat">
+                    <span>Резервы:</span>
+                    <span class="summary-stat-value" id="reserves-status">45 млрд $</span>
+                </div>
+                <div class="summary-stat">
+                    <span>Доверие:</span>
+                    <span class="summary-stat-value" id="trust-status">65/100</span>
+                </div>
+            </div>
+            <button class="next-quarter-btn" id="next-quarter">СЛЕДУЮЩИЙ КВАРТАЛ</button>
+        </div>
+    </div>
+
+    <!-- Final Screen Modal -->
+    <div class="modal" id="final-modal">
+        <div class="modal-content">
+            <h2>Конец симуляции: 2024</h2>
+            <div class="final-score" id="final-grade">A-</div>
+            <div class="final-kpi" id="final-kpi-list"></div>
+            <div class="final-narrative" id="final-narrative"></div>
+            <div class="modal-buttons">
+                <button class="modal-btn restart" id="restart-btn">Играть Снова</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tutorial Modal -->
+    <div class="modal tutorial-modal" id="tutorial-modal">
+        <div class="tutorial-content" id="tutorial-content">
+            <!-- Content generated by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Help Button -->
+    <button class="help-button" id="help-btn" title="Справочник и обучение">?</button>
+
+    <!-- Debug Panel -->
+    <div class="debug-panel" id="debug-panel"></div>
+
+    <script>
+        // GAME STATE
+        const gameState = {
+            currentQuarter: { year: 2015, quarter: 1 },
+            quarterCount: 0,
+            maxQuarters: 40,
+            
+            // KPI Values
+            kpis: {
+                gdp: 170,           // billion USD
+                gdpGrowth: 3.2,     // %
+                inflation: 5.2,     // %
+                unemployment: 4.8,  // %
+                exchangeRate: 380,  // ₸ per $
+                budgetBalance: 0.5, // % of GDP
+                oilDependency: 35,  // % of GDP
+                publicTrust: 65,    // 0-100
+                foreignInvestment: 8 // billion USD
+            },
+
+            // Historical KPI data
+            kpiHistory: {
+                gdp: [170],
+                gdpGrowth: [3.2],
+                inflation: [5.2],
+                unemployment: [4.8],
+                exchangeRate: [380],
+                budgetBalance: [0.5],
+                oilDependency: [35],
+                publicTrust: [65],
+                foreignInvestment: [8]
+            },
+
+            // Policies
+            policies: {
+                rate: 10,
+                exchangeRegime: 'managed',
+                moneySupply: 100,
+                spending: 25,
+                taxRate: 20,
+                fundUsage: 10,
+                industry: false,
+                sme: false,
+                agro: false,
+                tech: false,
+                tourism: false,
+                tradeAgreement: 'eaeu',
+                fpiOpenness: 50,
+                healthcare: 3.5,
+                education: 5,
+                socialBenefits: 2
+            },
+
+            // Resources
+            reserves: 45,           // billion USD
+            nationalFund: 150,      // billion USD
+            debt: 20,               // billion USD
+
+            // Events log
+            events: []
+        };
+
+        // Utility functions
+        function getQuarterString(year, quarter) {
+            return `Q${quarter} ${year}`;
+        }
+
+        function validateInput(element, min, max) {
+            const value = parseFloat(element.value);
+            if (isNaN(value)) element.value = min;
+            if (value < min) element.value = min;
+            if (value > max) element.value = max;
+            return parseFloat(element.value);
+        }
+
+        function addEvent(text, type = 'neutral') {
+            gameState.events.unshift({
+                text: text,
+                type: type,
+                quarter: gameState.quarterCount
+            });
+
+            const eventItem = document.createElement('div');
+            eventItem.className = `event-item ${type === 'negative' ? 'negative' : type === 'positive' ? 'positive' : ''}`;
+            eventItem.innerHTML = `
+                <div>${text}</div>
+                <div class="event-time">${getQuarterString(gameState.currentQuarter.year, gameState.currentQuarter.quarter)}</div>
+            `;
+            document.getElementById('events-log').appendChild(eventItem);
+
+            // Keep only last 20 events visible
+            const events = document.querySelectorAll('.event-item');
+            if (events.length > 20) {
+                events[events.length - 1].remove();
+            }
+        }
+
+        // Update UI
+        function updateUI() {
+            // Update quarter display
+            document.getElementById('quarter-display').textContent = 
+                getQuarterString(gameState.currentQuarter.year, gameState.currentQuarter.quarter);
+
+            // Update header KPIs
+            updateHeaderKPIs();
+            updateKPIPanel();
+            updateGraphs();
+            updateSummaryStats();
+            updatePoliciesDisplay();
+        }
+
+        function updateHeaderKPIs() {
+            document.getElementById('header-gdp').textContent = gameState.kpis.gdp.toFixed(1) + ' трлн ₸';
+            document.getElementById('header-inflation').textContent = gameState.kpis.inflation.toFixed(1) + '%';
+            document.getElementById('header-unemployment').textContent = gameState.kpis.unemployment.toFixed(1) + '%';
+            document.getElementById('header-exchange').textContent = gameState.kpis.exchangeRate.toFixed(0) + ' ₸/$';
+        }
+
+        function updateKPIPanel() {
+            const panel = document.getElementById('kpi-list');
+            panel.innerHTML = '';
+
+            const kpiConfigs = [
+                { key: 'gdpGrowth', label: 'Рост ВВП', unit: '%', thresholds: { red: [-10, 2], yellow: [2, 4], green: [4, 100] } },
+                { key: 'inflation', label: 'Инфляция', unit: '%', thresholds: { red: [10, 100], yellow: [4, 10], green: [1, 4] } },
+                { key: 'unemployment', label: 'Безработица', unit: '%', thresholds: { red: [9, 100], yellow: [5, 9], green: [0, 5] } },
+                { key: 'exchangeRate', label: 'Курс тенге', unit: '₸/$', thresholds: { red: [-100, 350], yellow: [350, 400], green: [400, 500] } },
+                { key: 'budgetBalance', label: 'Бюджет', unit: '% ВВП', thresholds: { red: [-100, -4], yellow: [-4, 0], green: [0, 100] } },
+                { key: 'oilDependency', label: 'Нефт. зав.', unit: '%', thresholds: { red: [50, 100], yellow: [30, 50], green: [0, 30] } },
+                { key: 'publicTrust', label: 'Доверие', unit: '/100', thresholds: { red: [0, 30], yellow: [30, 60], green: [60, 100] } },
+                { key: 'foreignInvestment', label: 'ИПИ', unit: 'млрд $', thresholds: { red: [0, 3], yellow: [3, 7], green: [7, 100] } }
+            ];
+
+            kpiConfigs.forEach(config => {
+                const value = gameState.kpis[config.key];
+                let statusClass = 'green';
+                
+                if (config.key === 'inflation' || config.key === 'unemployment' || config.key === 'oilDependency') {
+                    if (value >= config.thresholds.red[0]) statusClass = 'red';
+                    else if (value >= config.thresholds.yellow[0]) statusClass = 'yellow';
+                } else if (config.key === 'exchangeRate') {
+                    if (value <= 350 || value >= 500) statusClass = 'red';
+                    else if (value <= 360 || value >= 450) statusClass = 'yellow';
+                } else {
+                    if (value <= config.thresholds.red[1] || value >= config.thresholds.red[0]) statusClass = 'red';
+                    else if (value <= config.thresholds.yellow[1] || value >= config.thresholds.yellow[0]) statusClass = 'yellow';
+                }
+
+                const item = document.createElement('div');
+                item.className = 'kpi-item';
+                item.innerHTML = `
+                    <div class="kpi-name">${config.label}</div>
+                    <div class="kpi-row">
+                        <div class="kpi-value ${statusClass}">${value.toFixed(1)}${config.unit}</div>
+                        <div class="kpi-trend" style="width: 60px; height: 25px; background: #2c2c2c; border-radius: 2px;"></div>
+                    </div>
+                `;
+                panel.appendChild(item);
+            });
+        }
+
+        function updateGraphs() {
+            const container = document.getElementById('graphs-area');
+            container.innerHTML = '';
+
+            const graphs = [
+                { title: 'ВВП рост (%)', data: gameState.kpiHistory.gdpGrowth },
+                { title: 'Инфляция (%)', data: gameState.kpiHistory.inflation },
+                { title: 'Курс тенге (₸/$)', data: gameState.kpiHistory.exchangeRate }
+            ];
+
+            graphs.forEach(graph => {
+                const div = document.createElement('div');
+                div.className = 'graph';
+                div.innerHTML = `
+                    <div class="graph-title">${graph.title}</div>
+                    <canvas data-type="graph" data-values="${graph.data.join(',')}"></canvas>
+                `;
+                container.appendChild(div);
+                drawGraph(div.querySelector('canvas'), graph.data);
+            });
+        }
+
+        function drawGraph(canvas, data) {
+            if (!canvas || data.length === 0) return;
+
+            const ctx = canvas.getContext('2d');
+            const width = canvas.clientWidth;
+            const height = 80;
+            canvas.width = width;
+            canvas.height = height;
+
+            const padding = 15;
+            const graphWidth = width - 2 * padding;
+            const graphHeight = height - 2 * padding;
+
+            // Find min/max with reasonable bounds
+            let min = Math.min(...data);
+            let max = Math.max(...data);
+            
+            // Add 10% padding to min/max for better visualization
+            const range = Math.max(max - min, 1);
+            const padding_range = range * 0.1;
+            min = min - padding_range;
+            max = max + padding_range;
+            const finalRange = max - min || 1;
+
+            // Draw background
+            ctx.fillStyle = '#2c2c2c';
+            ctx.fillRect(0, 0, width, height);
+
+            // Draw grid lines
+            ctx.strokeStyle = '#404040';
+            ctx.lineWidth = 0.5;
+            ctx.globalAlpha = 0.5;
+            for (let i = 0; i <= 4; i++) {
+                const y = padding + (graphHeight / 4) * i;
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(width - padding, y);
+                ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+
+            // Draw line
+            ctx.strokeStyle = '#2196f3';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+
+            data.forEach((value, index) => {
+                const x = padding + (graphWidth / Math.max(1, data.length - 1)) * index;
+                const normalizedValue = (value - min) / finalRange;
+                const y = height - padding - normalizedValue * graphHeight;
+                
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            ctx.stroke();
+
+            // Draw gradient fill
+            const gradient = ctx.createLinearGradient(0, padding, 0, height - padding);
+            gradient.addColorStop(0, 'rgba(33, 150, 243, 0.3)');
+            gradient.addColorStop(1, 'rgba(33, 150, 243, 0)');
+
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            data.forEach((value, index) => {
+                const x = padding + (graphWidth / Math.max(1, data.length - 1)) * index;
+                const normalizedValue = (value - min) / finalRange;
+                const y = height - padding - normalizedValue * graphHeight;
+                
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            ctx.lineTo(width - padding, height - padding);
+            ctx.lineTo(padding, height - padding);
+            ctx.closePath();
+            ctx.fill();
+
+            // Draw points
+            ctx.fillStyle = '#64b5f6';
+            data.forEach((value, index) => {
+                const x = padding + (graphWidth / Math.max(1, data.length - 1)) * index;
+                const normalizedValue = (value - min) / finalRange;
+                const y = height - padding - normalizedValue * graphHeight;
+                ctx.beginPath();
+                ctx.arc(x, y, 3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Draw last point highlight
+            if (data.length > 0) {
+                const lastIdx = data.length - 1;
+                const x = padding + (graphWidth / Math.max(1, data.length - 1)) * lastIdx;
+                const normalizedValue = (data[lastIdx] - min) / finalRange;
+                const y = height - padding - normalizedValue * graphHeight;
+                
+                ctx.strokeStyle = '#ffd93d';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(x, y, 5, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        function updateSummaryStats() {
+            const budgetClass = gameState.kpis.budgetBalance >= 0 ? 'green' : 'red';
+            document.getElementById('budget-status').textContent = 
+                (gameState.kpis.budgetBalance >= 0 ? '+' : '') + gameState.kpis.budgetBalance.toFixed(1) + '% ВВП';
+            
+            document.getElementById('reserves-status').textContent = 
+                gameState.reserves.toFixed(0) + ' млрд $';
+            
+            document.getElementById('trust-status').textContent = 
+                gameState.kpis.publicTrust.toFixed(0) + '/100';
+        }
+
+        function updatePoliciesDisplay() {
+            document.getElementById('rate-value').textContent = gameState.policies.rate.toFixed(1) + '%';
+            document.getElementById('money-supply-value').textContent = gameState.policies.moneySupply + '%';
+            document.getElementById('spending-value').textContent = gameState.policies.spending + '%';
+            document.getElementById('tax-rate-value').textContent = gameState.policies.taxRate + '%';
+            document.getElementById('fund-usage-value').textContent = gameState.policies.fundUsage + '%';
+            document.getElementById('fpi-openness-value').textContent = gameState.policies.fpiOpenness + '%';
+            document.getElementById('healthcare-value').textContent = gameState.policies.healthcare.toFixed(1) + '%';
+            document.getElementById('education-value').textContent = gameState.policies.education.toFixed(1) + '%';
+            document.getElementById('social-benefits-value').textContent = gameState.policies.socialBenefits.toFixed(1) + '%';
+
+            // Update button states
+            document.getElementById('btn-industry').classList.toggle('active', gameState.policies.industry);
+            document.getElementById('btn-sme').classList.toggle('active', gameState.policies.sme);
+            document.getElementById('btn-agro').classList.toggle('active', gameState.policies.agro);
+            document.getElementById('btn-tech').classList.toggle('active', gameState.policies.tech);
+            document.getElementById('btn-tourism').classList.toggle('active', gameState.policies.tourism);
+        }
+
+        // Event Handlers
+        function setupEventListeners() {
+            // Sliders
+            document.getElementById('rate').addEventListener('input', (e) => {
+                gameState.policies.rate = validateInput(e.target, 5, 20);
+                updateUI();
+            });
+
+            document.getElementById('money-supply').addEventListener('input', (e) => {
+                gameState.policies.moneySupply = validateInput(e.target, 80, 120);
+                updateUI();
+            });
+
+            document.getElementById('spending').addEventListener('input', (e) => {
+                gameState.policies.spending = validateInput(e.target, 15, 35);
+                updateUI();
+            });
+
+            document.getElementById('tax-rate').addEventListener('input', (e) => {
+                gameState.policies.taxRate = validateInput(e.target, 10, 30);
+                updateUI();
+            });
+
+            document.getElementById('fund-usage').addEventListener('input', (e) => {
+                gameState.policies.fundUsage = validateInput(e.target, 0, 50);
+                updateUI();
+            });
+
+            document.getElementById('fpi-openness').addEventListener('input', (e) => {
+                gameState.policies.fpiOpenness = validateInput(e.target, 0, 100);
+                updateUI();
+            });
+
+            document.getElementById('healthcare').addEventListener('input', (e) => {
+                gameState.policies.healthcare = validateInput(e.target, 2, 6);
+                updateUI();
+            });
+
+            document.getElementById('education').addEventListener('input', (e) => {
+                gameState.policies.education = validateInput(e.target, 3, 8);
+                updateUI();
+            });
+
+            document.getElementById('social-benefits').addEventListener('input', (e) => {
+                gameState.policies.socialBenefits = validateInput(e.target, 1, 5);
+                updateUI();
+            });
+
+            // Selects
+            document.getElementById('exchange-regime').addEventListener('change', (e) => {
+                gameState.policies.exchangeRegime = e.target.value;
+                updateUI();
+            });
+
+            document.getElementById('trade-agreement').addEventListener('change', (e) => {
+                gameState.policies.tradeAgreement = e.target.value;
+                updateUI();
+            });
+
+            // Structural policy buttons
+            document.getElementById('btn-industry').addEventListener('click', () => {
+                gameState.policies.industry = !gameState.policies.industry;
+                updateUI();
+            });
+
+            document.getElementById('btn-sme').addEventListener('click', () => {
+                gameState.policies.sme = !gameState.policies.sme;
+                updateUI();
+            });
+
+            document.getElementById('btn-agro').addEventListener('click', () => {
+                gameState.policies.agro = !gameState.policies.agro;
+                updateUI();
+            });
+
+            document.getElementById('btn-tech').addEventListener('click', () => {
+                gameState.policies.tech = !gameState.policies.tech;
+                updateUI();
+            });
+
+            document.getElementById('btn-tourism').addEventListener('click', () => {
+                gameState.policies.tourism = !gameState.policies.tourism;
+                updateUI();
+            });
+
+            // Next quarter
+            document.getElementById('next-quarter').addEventListener('click', nextQuarter);
+
+            // Restart
+            document.getElementById('restart-btn').addEventListener('click', restartGame);
+        }
+
+        // Simulation Engine
+        function nextQuarter() {
+            // Advance time
+            gameState.quarterCount++;
+            gameState.currentQuarter.quarter++;
+            if (gameState.currentQuarter.quarter > 4) {
+                gameState.currentQuarter.quarter = 1;
+                gameState.currentQuarter.year++;
+            }
+
+            // Simulate quarter effects
+            simulateQuarter();
+
+            // Record history
+            Object.keys(gameState.kpis).forEach(key => {
+                gameState.kpiHistory[key].push(gameState.kpis[key]);
+            });
+
+            // Update UI
+            updateUI();
+            updateDebugPanel();
+
+            // Check if game over
+            if (gameState.quarterCount >= gameState.maxQuarters) {
+                endGame();
+            }
+        }
+
+        function simulateQuarter() {
+            const prev = {...gameState.kpis};
+
+            // Ensure GDP doesn't go too extreme
+            const gdpMin = 50;
+            const gdpMax = 500;
+
+            // Monetary policy effects
+            const rateEffect = (gameState.policies.rate - 10) / 10;
+            
+            // Inflation control via rate (higher rate = lower inflation)
+            const rateInflationEffect = rateEffect * -2;
+            gameState.kpis.inflation = Math.max(0.5, Math.min(15, 
+                gameState.kpis.inflation + rateInflationEffect + (Math.random() - 0.5) * 0.8
+            ));
+
+            // GDP growth response to rate changes
+            const rateGdpEffect = rateEffect * -1.5;
+            const spendingEffect = (gameState.policies.spending - 25) / 10;
+            let gdpGrowthBase = 3 + rateGdpEffect + spendingEffect * 1.2 + (Math.random() - 0.5) * 1;
+            gameState.kpis.gdpGrowth = Math.max(-5, Math.min(10, gdpGrowthBase));
+
+            // Exchange rate effects
+            const inflDiff = gameState.kpis.inflation - 5;
+            if (gameState.policies.exchangeRegime === 'fixed') {
+                gameState.kpis.exchangeRate += (Math.random() - 0.5) * 2; // Stable
+            } else if (gameState.policies.exchangeRegime === 'managed') {
+                gameState.kpis.exchangeRate += inflDiff * 3 + (Math.random() - 0.5) * 5; // Moderate
+            } else {
+                gameState.kpis.exchangeRate += inflDiff * 4 + (Math.random() - 0.5) * 15; // Volatile
+            }
+
+            // Ensure exchange rate in reasonable bounds
+            gameState.kpis.exchangeRate = Math.max(250, Math.min(500, gameState.kpis.exchangeRate));
+
+            // Budget balance calculation
+            const revenueEffect = gameState.policies.taxRate / 100;
+            const spendingPressure = gameState.policies.spending;
+            gameState.kpis.budgetBalance = 2 + revenueEffect - spendingPressure * 0.15 + gameState.kpis.gdpGrowth * 0.2;
+
+            // Structural policy effects (long-term benefits)
+            if (gameState.policies.industry) {
+                gameState.kpis.oilDependency = Math.max(10, gameState.kpis.oilDependency - 0.5);
+                gameState.kpis.gdpGrowth += 0.3;
+                gameState.kpis.foreignInvestment += 0.2;
+            }
+
+            if (gameState.policies.sme) {
+                gameState.kpis.unemployment = Math.max(2, gameState.kpis.unemployment - 0.3);
+                gameState.kpis.publicTrust = Math.min(95, gameState.kpis.publicTrust + 1.5);
+                gameState.kpis.gdpGrowth += 0.2;
+            }
+
+            if (gameState.policies.agro) {
+                gameState.kpis.inflation = Math.max(1, gameState.kpis.inflation - 0.3);
+                gameState.kpis.unemployment = Math.max(2, gameState.kpis.unemployment - 0.1);
+                gameState.kpis.gdpGrowth += 0.15;
+            }
+
+            if (gameState.policies.tech) {
+                // Delayed effect - more impactful in later quarters
+                const techBonus = gameState.quarterCount > 15 ? 0.6 : 0.2;
+                gameState.kpis.gdpGrowth += techBonus;
+                gameState.kpis.foreignInvestment += 0.3;
+                if (gameState.quarterCount > 20) {
+                    gameState.kpis.oilDependency = Math.max(8, gameState.kpis.oilDependency - 0.3);
+                }
+            }
+
+            if (gameState.policies.tourism) {
+                gameState.kpis.foreignInvestment += 0.25;
+                gameState.kpis.gdpGrowth += 0.15;
+                gameState.kpis.publicTrust += 0.5;
+            }
+
+            // Social policy effects on trust
+            const socialBenefitsEffect = gameState.policies.socialBenefits;
+            const healthQualityEffect = gameState.policies.healthcare / 10;
+            const educationEffect = gameState.policies.education / 20;
+            
+            gameState.kpis.publicTrust = Math.min(100, gameState.kpis.publicTrust + 
+                socialBenefitsEffect * 1.5 + healthQualityEffect * 2 - Math.max(0, gameState.kpis.unemployment - 5) * 2
+            );
+
+            // Phillips Curve - relationship between unemployment and inflation
+            const unemploymentEffect = (5 - gameState.kpis.unemployment) * 0.4;
+            gameState.kpis.inflation += unemploymentEffect;
+
+            // FPI effects
+            const fpiOpenness = gameState.policies.fpiOpenness;
+            gameState.kpis.foreignInvestment = Math.max(1, gameState.kpis.foreignInvestment + 
+                (fpiOpenness / 100) * 0.5 - (gameState.kpis.inflation - 5) * 0.2
+            );
+
+            // External shocks
+            if (Math.random() < 0.12) {
+                applyRandomShock();
+            }
+
+            // Reserve/Fund management
+            const fundUsageAmount = gameState.nationalFund * (gameState.policies.fundUsage / 100);
+            gameState.nationalFund -= fundUsageAmount;
+            
+            // Add positive budget contribution to reserves
+            if (gameState.kpis.budgetBalance > 0) {
+                gameState.reserves += gameState.kpis.budgetBalance * 2;
+            } else {
+                gameState.reserves += gameState.kpis.budgetBalance * 1.5;
+            }
+
+            gameState.reserves = Math.max(10, Math.min(100, gameState.reserves));
+
+            // GDP calculation (using growth rate)
+            gameState.kpis.gdp = gameState.kpis.gdp * (1 + gameState.kpis.gdpGrowth / 400);
+            gameState.kpis.gdp = Math.max(gdpMin, Math.min(gdpMax, gameState.kpis.gdp));
+
+            // Dynamic unemployment based on growth
+            gameState.kpis.unemployment = Math.max(1, Math.min(15, 
+                gameState.kpis.unemployment - gameState.kpis.gdpGrowth * 0.15 + (Math.random() - 0.5) * 0.5
+            ));
+
+            // Final bounds to keep values reasonable
+            gameState.kpis.inflation = Math.max(0.5, Math.min(20, gameState.kpis.inflation));
+            gameState.kpis.oilDependency = Math.max(8, Math.min(60, gameState.kpis.oilDependency));
+            gameState.kpis.publicTrust = Math.max(10, Math.min(100, gameState.kpis.publicTrust));
+
+            // Add events based on significant changes
+            if (Math.abs(gameState.kpis.inflation - prev.inflation) > 1.5) {
+                const dir = gameState.kpis.inflation > prev.inflation ? 'выросла' : 'упала';
+                const type = gameState.kpis.inflation > 7 ? 'negative' : gameState.kpis.inflation < 2 ? 'negative' : 'positive';
+                addEvent(`Инфляция ${dir} до ${gameState.kpis.inflation.toFixed(1)}%`, type);
+            }
+
+            if (Math.abs(gameState.kpis.gdpGrowth - prev.gdpGrowth) > 1.2) {
+                const dir = gameState.kpis.gdpGrowth > prev.gdpGrowth ? 'ускорилось' : 'замедлилось';
+                const type = gameState.kpis.gdpGrowth > 4 ? 'positive' : gameState.kpis.gdpGrowth < 2 ? 'negative' : 'neutral';
+                addEvent(`Экономический рост ${dir} до ${gameState.kpis.gdpGrowth.toFixed(1)}%`, type);
+            }
+
+            if (Math.abs(gameState.kpis.unemployment - prev.unemployment) > 0.8) {
+                const dir = gameState.kpis.unemployment > prev.unemployment ? 'выросла' : 'снизилась';
+                const type = gameState.kpis.unemployment > 6 ? 'negative' : 'positive';
+                addEvent(`Безработица ${dir} до ${gameState.kpis.unemployment.toFixed(1)}%`, type);
+            }
+
+            // Log to console for debugging
+            console.log(`Q${gameState.currentQuarter.quarter} ${gameState.currentQuarter.year}:`, {
+                gdpGrowth: gameState.kpis.gdpGrowth.toFixed(2),
+                inflation: gameState.kpis.inflation.toFixed(2),
+                unemployment: gameState.kpis.unemployment.toFixed(2),
+                exchangeRate: gameState.kpis.exchangeRate.toFixed(0),
+                budgetBalance: gameState.kpis.budgetBalance.toFixed(2),
+                oilDependency: gameState.kpis.oilDependency.toFixed(1),
+                publicTrust: gameState.kpis.publicTrust.toFixed(0)
+            });
+        }
+
+        function applyRandomShock() {
+            const shocks = [
+                {
+                    text: 'Цены на нефть упали на 25%',
+                    effect: () => {
+                        gameState.kpis.gdpGrowth -= 1.5;
+                        gameState.kpis.budgetBalance -= 2;
+                        gameState.reserves -= 5;
+                    }
+                },
+                {
+                    text: 'Мировая рецессия: спрос на экспорт упал',
+                    effect: () => {
+                        gameState.kpis.gdpGrowth -= 1;
+                        gameState.kpis.foreignInvestment -= 1;
+                    }
+                },
+                {
+                    text: 'Засуха в сельской местности',
+                    effect: () => {
+                        gameState.kpis.inflation += 1.5;
+                        gameState.kpis.gdpGrowth -= 0.5;
+                    }
+                },
+                {
+                    text: 'Инвесторы повысили рейтинг страны',
+                    effect: () => {
+                        gameState.kpis.foreignInvestment += 2;
+                        gameState.kpis.publicTrust += 5;
+                    }
+                },
+                {
+                    text: 'Девальвация тенге ускорилась',
+                    effect: () => {
+                        gameState.kpis.exchangeRate += 40;
+                        gameState.kpis.inflation += 1;
+                    }
+                }
+            ];
+
+            const shock = shocks[Math.floor(Math.random() * shocks.length)];
+            shock.effect();
+            addEvent(shock.text, shock.text.includes('упал') || shock.text.includes('упала') || shock.text.includes('Девальв') || shock.text.includes('Засуха') ? 'negative' : 'positive');
+        }
+
+        function endGame() {
+            // Calculate final grade
+            const scores = calculateFinalScores();
+            const avgScore = Object.values(scores).reduce((a, b) => a + b) / Object.values(scores).length;
+            
+            let grade = 'F';
+            if (avgScore >= 90) grade = 'A+';
+            else if (avgScore >= 85) grade = 'A';
+            else if (avgScore >= 80) grade = 'B+';
+            else if (avgScore >= 75) grade = 'B';
+            else if (avgScore >= 70) grade = 'C+';
+            else if (avgScore >= 60) grade = 'C';
+            else if (avgScore >= 50) grade = 'D';
+
+            // Display final screen
+            document.getElementById('final-grade').textContent = grade;
+
+            const kpiList = document.getElementById('final-kpi-list');
+            kpiList.innerHTML = '';
+
+            const kpiConfigs = [
+                { key: 'gdpGrowth', label: 'Рост ВВП', unit: '%' },
+                { key: 'inflation', label: 'Инфляция', unit: '%' },
+                { key: 'unemployment', label: 'Безработица', unit: '%' },
+                { key: 'budgetBalance', label: 'Бюджет', unit: '% ВВП' },
+                { key: 'oilDependency', label: 'Нефт. зав.', unit: '%' },
+                { key: 'publicTrust', label: 'Доверие', unit: '/100' },
+                { key: 'exchangeRate', label: 'Курс тенге', unit: '₸/$' },
+                { key: 'foreignInvestment', label: 'ИПИ', unit: 'млрд $' }
+            ];
+
+            kpiConfigs.forEach(config => {
+                const score = scores[config.key];
+                let statusClass = score >= 70 ? 'green' : score >= 50 ? 'yellow' : 'red';
+                
+                const item = document.createElement('div');
+                item.className = `final-kpi-item ${statusClass}`;
+                item.innerHTML = `
+                    <div class="final-kpi-name">${config.label}</div>
+                    <div class="final-kpi-values">
+                        <span>${gameState.kpis[config.key].toFixed(1)}${config.unit}</span>
+                        <span style="color: #ffd93d;">Score: ${score.toFixed(0)}</span>
+                    </div>
+                `;
+                kpiList.appendChild(item);
+            });
+
+            // Generate narrative
+            const narrative = generateFinalNarrative();
+            document.getElementById('final-narrative').textContent = narrative;
+
+            document.getElementById('final-modal').classList.add('active');
+        }
+
+        function calculateFinalScores() {
+            // Score each KPI based on targets
+            return {
+                gdpGrowth: Math.min(100, Math.max(0, gameState.kpis.gdpGrowth * 15)),
+                inflation: Math.min(100, Math.max(0, 100 - Math.abs(gameState.kpis.inflation - 5) * 5)),
+                unemployment: Math.min(100, Math.max(0, (10 - gameState.kpis.unemployment) * 10)),
+                budgetBalance: Math.min(100, gameState.kpis.budgetBalance + 100) / 2,
+                oilDependency: Math.min(100, 100 - gameState.kpis.oilDependency * 2),
+                publicTrust: gameState.kpis.publicTrust,
+                exchangeRate: Math.min(100, Math.max(0, 100 - Math.abs(gameState.kpis.exchangeRate - 380) / 5)),
+                foreignInvestment: Math.min(100, gameState.kpis.foreignInvestment * 10)
+            };
+        }
+
+        function generateFinalNarrative() {
+            const narratives = [];
+
+            if (gameState.kpis.oilDependency < 20) {
+                narratives.push("Successfully diversified the economy — oil dependency significantly reduced.");
+            } else if (gameState.kpis.oilDependency > 40) {
+                narratives.push("The economy remains vulnerable to oil price fluctuations.");
+            }
+
+            if (gameState.kpis.inflation < 4) {
+                narratives.push("Achieved stable price levels with minimal inflation.");
+            } else if (gameState.kpis.inflation > 7) {
+                narratives.push("High inflation remains, eroding purchasing power.");
+            }
+
+            if (gameState.kpis.unemployment < 4) {
+                narratives.push("Strong labor market with low unemployment rates.");
+            } else if (gameState.kpis.unemployment > 6) {
+                narratives.push("High unemployment created social tensions.");
+            }
+
+            if (gameState.kpis.publicTrust > 70) {
+                narratives.push("Public confidence in government remains solid — a strong foundation for future reforms.");
+            } else if (gameState.kpis.publicTrust < 40) {
+                narratives.push("Public trust eroded — political instability threatens reforms.");
+            }
+
+            if (gameState.kpis.budgetBalance > 0) {
+                narratives.push("Budget surplus enabled reserve accumulation and debt reduction.");
+            } else if (gameState.kpis.budgetBalance < -3) {
+                narratives.push("Chronic budget deficits require urgent structural reforms.");
+            }
+
+            return narratives.length > 0 ? narratives.join(" ") : "Kazakhstan completed the period with mixed economic results.";
+        }
+
+        function restartGame() {
+            location.reload();
+        }
+
+        // TUTORIAL SYSTEM
+        const tutorials = [
+            {
+                title: 'Welcome to EconoSim KZ!',
+                content: `
+                    <div class="tutorial-section">
+                        <p>This is a browser-based economic simulation of Kazakhstan. You take the role of an economic advisor and manage the nation's economy over 10 years (40 quarters).</p>
+                        <div class="tutorial-highlight">
+                            <strong>Your Goal:</strong> Bring key economic indicators to target values without triggering a crisis.
+                        </div>
+                        <p><strong>Timeline:</strong> Each step = 1 quarter (3 months). From Q1 2015 to Q4 2024.</p>
+                    </div>
+                `
+            },
+            {
+                title: 'Main Screen Overview',
+                content: `
+                    <div class="tutorial-section">
+                        <h3>Left Panel - Control Console</h3>
+                        <p>Here are all the levers to influence the economy:</p>
+                        <ul>
+                            <li><strong>Monetary Policy</strong> - interest rates, exchange regime, money supply</li>
+                            <li><strong>Fiscal Policy</strong> - spending, taxes, National Fund</li>
+                            <li><strong>Structural Policy</strong> - development programs (toggle buttons)</li>
+                            <li><strong>External Economic Policy</strong> - trade agreements, investment openness</li>
+                            <li><strong>Social Policy</strong> - healthcare, education, social benefits</li>
+                        </ul>
+                    </div>
+                `
+            },
+            {
+                title: 'Dashboard Center & Right',
+                content: `
+                    <div class="tutorial-section">
+                        <h3>Center - Dashboard</h3>
+                        <ul>
+                            <li><strong>Regional Map</strong> - click for regional details</li>
+                            <li><strong>KPI Panel</strong> - 8 key indicators with color status</li>
+                            <li><strong>Trend Charts</strong> - recent quarter dynamics</li>
+                        </ul>
+                        <h3>Right - Event Feed</h3>
+                        <p>Displays quarterly events: indicator changes, external shocks, policy effects.</p>
+                    </div>
+                `
+            },
+            {
+                title: '8 Key Performance Indicators (KPIs)',
+                content: `
+                    <div class="tutorial-section">
+                        <ul>
+                            <li><strong>GDP Growth</strong> - target 4-6% annually (green). Below 2% = red</li>
+                            <li><strong>Inflation</strong> - target 4-6% (green). Above 10% or below 1% = red</li>
+                            <li><strong>Unemployment</strong> - target below 5% (green). Above 9% = critical</li>
+                            <li><strong>Tenge Exchange Rate</strong> - optimal 380-400 ₸/$ (green)</li>
+                            <li><strong>Budget</strong> - aim for surplus or small deficit (green)</li>
+                            <li><strong>Oil Dependency</strong> - lower = better (green &lt;30%)</li>
+                            <li><strong>Public Trust</strong> - 0-100 scale. Critical if &lt;30</li>
+                            <li><strong>Foreign Investment</strong> - more = better (green &gt;7B $)</li>
+                        </ul>
+                    </div>
+                `
+            },
+            {
+                title: 'How to Make Decisions',
+                content: `
+                    <div class="tutorial-section">
+                        <h3>Sliders & Dropdowns</h3>
+                        <p>Adjust sliders for interest rates, spending, and taxes. Select options from dropdowns.</p>
+                        <h3>Program Buttons</h3>
+                        <p>Click structural policy buttons (Industrialization, SME, Agriculture, etc.) to activate long-term programs.</p>
+                        <h3>Constraint</h3>
+                        <p>Make 3-4 major changes per quarter — reflects real policy constraints. You can adjust values anytime!</p>
+                    </div>
+                `
+            },
+            {
+                title: 'Decision Consequences Example',
+                content: `
+                    <div class="tutorial-section">
+                        <h3>Tool: Raising the Base Rate</h3>
+                        <ul>
+                            <li>✓ Inflation decreases</li>
+                            <li>✓ Tenge strengthens (attracts investment)</li>
+                            <li>✗ GDP falls (less business credit)</li>
+                            <li>✗ Unemployment rises (cost-cutting)</li>
+                        </ul>
+                        <p><strong>Lesson:</strong> Every decision has tradeoffs. Find balance!</p>
+                    </div>
+                `
+            },
+            {
+                title: 'External Shocks & Risks',
+                content: `
+                    <div class="tutorial-section">
+                        <p>Every few quarters a random event occurs:</p>
+                        <ul>
+                            <li><strong>Oil Price Crash</strong> - hits GDP and budget</li>
+                            <li><strong>Global Recession</strong> - demand falls, investment leaves</li>
+                            <li><strong>Drought</strong> - inflation rises, GDP falls</li>
+                            <li><strong>Positive Events</strong> - rating upgrade, investment surge</li>
+                        </ul>
+                        <p>You cannot prevent them, but you can respond with good timing!</p>
+                    </div>
+                `
+            },
+            {
+                title: 'Final Screen & Scoring',
+                content: `
+                    <div class="tutorial-section">
+                        <p>After 40 quarters you receive:</p>
+                        <ul>
+                            <li><strong>Overall Grade</strong> - F through A+ based on all KPIs</li>
+                            <li><strong>Detailed Results</strong> - each KPI with scores</li>
+                            <li><strong>Narrative</strong> - analysis of your performance</li>
+                        </ul>
+                        <p>Compare your results to real Kazakhstan 2015-2024 history!</p>
+                    </div>
+                `
+            },
+            {
+                title: 'Strategy Tips',
+                content: `
+                    <div class="tutorial-section">
+                        <h3>Long-Term Programs</h3>
+                        <p>Enable Tech Hub, Industrialization, and education early — they deliver results in 10-20 quarters.</p>
+                        <h3>Diversification</h3>
+                        <p>Kazakhstan depends heavily on oil (35% GDP). Reduce this through industrialization and new sectors.</p>
+                        <h3>Inflation Control</h3>
+                        <p>High inflation (&gt;7%) destroys trust. Use interest rates!</p>
+                        <h3>Budget Balance</h3>
+                        <p>Avoid massive deficits — they increase debt and hurt credit ratings.</p>
+                    </div>
+                `
+            },
+            {
+                title: 'Ready to Lead?',
+                content: `
+                    <div class="tutorial-section">
+                        <h3>You're Prepared!</h3>
+                        <p>Now close this tutorial and start managing Kazakhstan's economy!</p>
+                        <div class="tutorial-highlight">
+                            <strong>Remember:</strong> Every decision has delayed effects. Think long-term, don't panic-change everything.
+                        </div>
+                        <p style="margin-top: 15px;">Click "?" in the lower right corner anytime to return to this guide.</p>
+                    </div>
+                `
+            }
+        ];
+
+        let currentTutorialPage = 0;
+
+        function setupTutorial() {
+            const helpBtn = document.getElementById('help-btn');
+            const modal = document.getElementById('tutorial-modal');
+
+            if (!helpBtn) return;
+
+            helpBtn.addEventListener('click', showTutorial);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeTutorial();
+            });
+        }
+
+        function showTutorial() {
+            currentTutorialPage = 0;
+            displayTutorialPage();
+            document.getElementById('tutorial-modal').classList.add('active');
+        }
+
+        function closeTutorial() {
+            document.getElementById('tutorial-modal').classList.remove('active');
+        }
+
+        function displayTutorialPage() {
+            const content = document.getElementById('tutorial-content');
+            const page = tutorials[currentTutorialPage];
+
+            let html = `
+                <h2>${page.title}</h2>
+                ${page.content}
+            `;
+
+            if (currentTutorialPage < tutorials.length - 1) {
+                html += `
+                    <div class="tutorial-buttons">
+                        <button class="tutorial-btn close" onclick="closeTutorial()">Close</button>
+                        <button class="tutorial-btn next" onclick="nextTutorialPage()">Next →</button>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="tutorial-buttons">
+                        <button class="tutorial-btn next" onclick="closeTutorial(); startGame()">Start Game!</button>
+                    </div>
+                `;
+            }
+
+            html += `
+                <div class="tutorial-indicator">Page ${currentTutorialPage + 1} / ${tutorials.length}</div>
+            `;
+
+            content.innerHTML = html;
+        }
+
+        function nextTutorialPage() {
+            if (currentTutorialPage < tutorials.length - 1) {
+                currentTutorialPage++;
+                displayTutorialPage();
+            }
+        }
+
+        function startGame() {
+            // Game is already started, just close tutorial
+        }
+
+        // DEBUG SYSTEM
+        function setupDebug() {
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'd') {
+                    e.preventDefault();
+                    const panel = document.getElementById('debug-panel');
+                    panel.classList.toggle('active');
+                    updateDebugPanel();
+                }
+            });
+        }
+
+        function updateDebugPanel() {
+            const panel = document.getElementById('debug-panel');
+            if (!panel.classList.contains('active')) return;
+
+            const debugInfo = {
+                'Quarter': `Q${gameState.currentQuarter.quarter} ${gameState.currentQuarter.year}`,
+                'Number': gameState.quarterCount + ' of ' + gameState.maxQuarters,
+                'GDP': gameState.kpis.gdp.toFixed(1),
+                'Growth': gameState.kpis.gdpGrowth.toFixed(2) + '%',
+                'Inflation': gameState.kpis.inflation.toFixed(2) + '%',
+                'Unemployment': gameState.kpis.unemployment.toFixed(2) + '%',
+                'Tenge': gameState.kpis.exchangeRate.toFixed(0),
+                'Budget': gameState.kpis.budgetBalance.toFixed(2) + '%',
+                'Oil Dep.': gameState.kpis.oilDependency.toFixed(0) + '%',
+                'Trust': gameState.kpis.publicTrust.toFixed(0) + '/100',
+                'Reserves': gameState.reserves.toFixed(0) + 'B$',
+                'Events': gameState.events.length,
+                'Rate': gameState.policies.rate.toFixed(1) + '%'
+            };
+
+            panel.innerHTML = '<strong>DEBUG (Ctrl+D)</strong>' +
+                Object.entries(debugInfo).map(([k, v]) => `<div><span>${k}:</span> ${v}</div>`).join('');
+        }
+
+        // Draw map - improved version
+        function drawMap() {
+            const canvas = document.getElementById('map-canvas');
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
+
+            // Background
+            ctx.fillStyle = '#0d0d0d';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Map regions data (normalized 0-100 coordinates)
+            const regionsData = [
+                { name: 'Atyrau', x: 15, y: 35, w: 12, h: 15, specialization: 'Oil & Gas' },
+                { name: 'Mangystau', x: 8, y: 60, w: 10, h: 14, specialization: 'Oil' },
+                { name: 'West KZ', x: 20, y: 50, w: 15, h: 20, specialization: 'Mixed' },
+                { name: 'Aktobe', x: 28, y: 25, w: 12, h: 15, specialization: 'Oil & Agro' },
+                { name: 'Turkestan', x: 35, y: 65, w: 10, h: 12, specialization: 'Agro' },
+                { name: 'Zhambyl', x: 42, y: 50, w: 8, h: 12, specialization: 'Agro' },
+                { name: 'South KZ', x: 48, y: 60, w: 14, h: 16, specialization: 'Mixed' },
+                { name: 'Karaganda', x: 38, y: 38, w: 12, h: 14, specialization: 'Metal & Coal' },
+                { name: 'Kostanay', x: 30, y: 15, w: 12, h: 12, specialization: 'Agro' },
+                { name: 'North KZ', x: 25, y: 10, w: 8, h: 10, specialization: 'Mixed' },
+                { name: 'Pavlodar', x: 48, y: 28, w: 10, h: 12, specialization: 'Coal & Energy' },
+                { name: 'Akmola', x: 42, y: 20, w: 10, h: 12, specialization: 'Agro & Industry' },
+                { name: 'East KZ', x: 62, y: 30, w: 15, h: 20, specialization: 'Metals' },
+                { name: 'Almaty City', x: 52, y: 72, w: 6, h: 6, specialization: 'Finance & Trade' },
+                { name: 'Nur-Sultan', x: 45, y: 32, w: 5, h: 5, specialization: 'Capital' }
+            ];
+
+            const scale = Math.min(canvas.width / 80, canvas.height / 80);
+            const offsetX = (canvas.width - 80 * scale) / 2;
+            const offsetY = (canvas.height - 80 * scale) / 2;
+
+            // Draw each region
+            regionsData.forEach(region => {
+                const x = offsetX + region.x * scale;
+                const y = offsetY + region.y * scale;
+                const w = region.w * scale;
+                const h = region.h * scale;
+
+                // Color based on economic health
+                const healthIndicator = gameState.kpis.publicTrust / 100;
+                let color;
+                if (healthIndicator > 0.7) {
+                    color = '#51cf66';  // Green
+                } else if (healthIndicator > 0.5) {
+                    color = '#ffd93d';  // Yellow
+                } else if (healthIndicator > 0.3) {
+                    color = '#ff9800';  // Orange
+                } else {
+                    color = '#ff6b6b';  // Red
+                }
+
+                // Draw rectangle
+                ctx.fillStyle = color;
+                ctx.globalAlpha = 0.7;
+                ctx.fillRect(x, y, w, h);
+                ctx.globalAlpha = 1;
+
+                // Draw border
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(x, y, w, h);
+
+                // Draw label
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 9px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(region.name, x + w / 2, y + h / 2 - 5);
+
+                // Make region clickable
+                canvas.regionBounds = canvas.regionBounds || [];
+                canvas.regionBounds.push({ x, y, w, h, region });
+            });
+
+            // Draw title
+            ctx.fillStyle = '#64b5f6';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Kazakhstan Regions', canvas.width / 2, 20);
+
+            ctx.fillStyle = '#aaa';
+            ctx.font = '10px Arial';
+            ctx.fillText('(color shows economic status)', canvas.width / 2, 35);
+        }
+
+        // Handle map canvas clicks
+        document.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('map-canvas');
+            if (!canvas) return;
+
+            canvas.addEventListener('click', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const clickY = e.clientY - rect.top;
+
+                if (canvas.regionBounds) {
+                    canvas.regionBounds.forEach(bounds => {
+                        if (clickX >= bounds.x && clickX <= bounds.x + bounds.w &&
+                            clickY >= bounds.y && clickY <= bounds.y + bounds.h) {
+                            alert(`${bounds.region.name}\n\nSpecialization: ${bounds.region.specialization}\n\nEconomic Status: ${gameState.kpis.publicTrust > 70 ? 'Strong' : gameState.kpis.publicTrust > 50 ? 'Moderate' : 'Stressed'}`);
+                        }
+                    });
+                }
+            });
+        });
+        function init() {
+            setupEventListeners();
+            setupTutorial();
+            setupDebug();
+            updateUI();
+            drawMap();
+
+            // Redraw map on resize
+            window.addEventListener('resize', drawMap);
+
+            addEvent('Start of simulation. Kazakhstan, Q1 2015.', 'positive');
+            
+            // Show tutorial on first visit
+            if (!localStorage.getItem('econosim-visited')) {
+                setTimeout(() => showTutorial(), 500);
+                localStorage.setItem('econosim-visited', 'true');
+            }
+
+            console.log('=== EconoSim KZ Initialized ===');
+            console.log('Version: 1.0 (English)');
+            console.log('Max quarters: ' + gameState.maxQuarters);
+            console.log('Press Ctrl+D to toggle debug panel');
+        }
+
+        // Start game
+        init();
+    </script>
+</body>
+</html>
